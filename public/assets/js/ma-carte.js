@@ -307,6 +307,7 @@
         '<div class="bon-meta">' +
           '<span>' + escapeHtml(b.code || '—') + '</span>' +
           '<span>' + fmtDate(b.date_creation) + ' · ' + escapeHtml(b.boutique_emission || '—') + '</span>' +
+          (Number(b.achat_min) > 0 ? '<span>Valable pour tout achat supérieur à ' + fmtEuro(b.achat_min) + '</span>' : '') +
           '<span class="bon-cta">Afficher en caisse</span>' +
         '</div>' +
       '</div>'
@@ -330,6 +331,23 @@
 
   // ── MODAL BON D'ACHAT (avec code-barres CODE128) ──
   function openBonModal(bon) {
+    // Condition d'utilisation (minimum d'achat fige sur le bon). Bloc isole : n'empeche jamais l'ouverture du bon.
+    try {
+      var _hint = document.querySelector('#bon-modal .bon-modal-hint');
+      if (_hint) {
+        var _cond = document.getElementById('bon-modal-cond');
+        if (!_cond) {
+          _cond = document.createElement('p');
+          _cond.id = 'bon-modal-cond';
+          _cond.className = 'bon-modal-hint';
+          _cond.style.fontWeight = '700';
+          _hint.parentNode.insertBefore(_cond, _hint);
+        }
+        var _min = Number(bon && bon.achat_min);
+        _cond.textContent = (_min > 0) ? ('Valable pour tout achat supérieur à ' + fmtEuro(_min)) : '';
+        _cond.style.display = (_min > 0) ? '' : 'none';
+      }
+    } catch (e) {}
     $('bon-modal-amount').textContent = bonVal(bon);
     $('bon-modal-code').textContent   = bon.code || '—';
     $('bon-modal-date').textContent   = fmtDate(bon.date_creation);
