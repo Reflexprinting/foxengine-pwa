@@ -307,7 +307,9 @@
         '<div class="bon-meta">' +
           '<span>' + escapeHtml(b.code || '—') + '</span>' +
           '<span>' + fmtDate(b.date_creation) + ' · ' + escapeHtml(b.boutique_emission || '—') + '</span>' +
+          (b.date_expiration ? '<span>Valable jusqu\'au ' + fmtDate(b.date_expiration) + '</span>' : '') +
           (Number(b.achat_min) > 0 ? '<span>Valable pour tout achat supérieur à ' + fmtEuro(b.achat_min) + '</span>' : '') +
+          (b.non_cumulable !== false ? '<span>Non cumulable</span>' : '') +
           '<span class="bon-cta">Afficher en caisse</span>' +
         '</div>' +
       '</div>'
@@ -344,8 +346,11 @@
           _hint.parentNode.insertBefore(_cond, _hint);
         }
         var _min = Number(bon && bon.achat_min);
-        _cond.textContent = (_min > 0) ? ('Valable pour tout achat supérieur à ' + fmtEuro(_min)) : '';
-        _cond.style.display = (_min > 0) ? '' : 'none';
+        var _cp = [];
+        if (_min > 0) _cp.push('Valable pour tout achat supérieur à ' + fmtEuro(_min));
+        if (bon && bon.non_cumulable !== false) _cp.push('Non cumulable');
+        _cond.textContent = _cp.join(' · ');
+        _cond.style.display = _cp.length ? '' : 'none';
       }
     } catch (e) {}
     $('bon-modal-amount').textContent = bonVal(bon);
